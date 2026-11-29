@@ -3,7 +3,6 @@ import CometCard from './CometCard.jsx';
 import './CometCard.css';
 import './ProjectCard.css';
 import './UnifiedWorkCard.css';
-import { PROJECT_CATEGORIES } from '../data/projects.js';
 import {initialProjectPoster,projectVideoVersions} from '../data/version-order.js';
 import { warmImage } from '../utils/warmImage.js';
 import {useLocalArtworkRevision,revisionedArtworkUrl} from '../utils/localPreviewArtwork.js';
@@ -57,9 +56,10 @@ export default function ProjectCard({ project, lang, onClick, coverPriority = 'a
   }, [deferUntilNear]);
   const previewRevision=useLocalArtworkRevision('cover',project.id);
   const cover=revisionedArtworkUrl(project.cover,previewRevision);
-  const detail = project.typeLabel?.[lang]
-    || project.award[lang]
-    || PROJECT_CATEGORIES.find(item => item.id === project.category)?.label[lang];
+  // The workbench writes both translations into project data. The public site
+  // displays only the active language, matching its global language toggle.
+  const cardLabel = project.cardLabel || project.defaultCardLabel || project.categoryLabel || {};
+  const detail = cardLabel[lang] || project.categoryLabel?.[lang] || '';
   // Avoid a one-glyph second line on narrow two-column mobile cards.
   // For mixed Latin-brand + Chinese-title names (e.g. FormFunk 餐具创意广告),
   // keep the Chinese phrase intact when it fits; longer phrases still wrap

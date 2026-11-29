@@ -95,7 +95,7 @@
         "posterFile": "social/FormFunk Product Film - FormFunk Product Film B.webp",
         "posterTime": 10.54,
         "posterTimeSource": "confirmed-poster-selection",
-        "videoDuration": 15.0
+        "videoDuration": 15
       }
     ]
   },
@@ -174,6 +174,50 @@
     "localVideoPath": "AI Short Flims/The Kennel Between Us.mp4",
     "videoUrl": "https://ik.imagekit.io/Ailuren/tr:orig-true/videos/The-Kennel-Between-Us.mp4",
     "coverFile": "short-film/The Kennel Between Us.webp",
+    "mainVersionLabel": {
+      "zh": "主版本",
+      "en": "Main version"
+    }
+  },
+  {
+    "id": "21",
+    "category": "visual",
+    "featured": false,
+    "title": {
+      "zh": "为什么人类需要睡眠？",
+      "en": "Why Do We Need Sleep?"
+    },
+    "award": {
+      "zh": "",
+      "en": ""
+    },
+    "sourceUrl": null,
+    "caseStudy": null,
+    "localVideoPath": "AI Visual Experiments/Why Do We Need Sleep.mp4",
+    "videoUrl": "https://ik.imagekit.io/Ailuren/tr:orig-true/videos/Why-Do-We-Need-Sleep.mp4",
+    "coverFile": "visual/Why Do We Need Sleep.webp",
+    "mainVersionLabel": {
+      "zh": "主版本",
+      "en": "Main version"
+    }
+  },
+  {
+    "id": "22",
+    "category": "visual",
+    "featured": false,
+    "title": {
+      "zh": "为什么猴子还在？",
+      "en": "Why Are Monkeys Still Here?"
+    },
+    "award": {
+      "zh": "",
+      "en": ""
+    },
+    "sourceUrl": null,
+    "caseStudy": null,
+    "localVideoPath": "AI Visual Experiments/Why Are Monkeys Still Here.mp4",
+    "videoUrl": "https://ik.imagekit.io/Ailuren/tr:orig-true/videos/Why-Are-Monkeys-Still-Here.mp4",
+    "coverFile": "visual/Why Are Monkeys Still Here.webp",
     "mainVersionLabel": {
       "zh": "主版本",
       "en": "Main version"

@@ -7,6 +7,8 @@ import {createSafePage,getSafeMediaReport} from '../../lib/safe-media.mjs';
 
 const meta=JSON.parse(readFileSync(new URL('../../../src/data/project-video-metadata.json',import.meta.url)));
 const auto=JSON.parse(readFileSync(new URL('../../../src/data/auto-projects.json',import.meta.url)));
+const featuredOrder=JSON.parse(readFileSync(new URL('../../../src/data/project-order.json',import.meta.url))).featured;
+const legacyVariants=JSON.parse(readFileSync(new URL('../../../src/data/legacy-video-variants.json',import.meta.url)));
 const legacyIds=JSON.parse(readFileSync(new URL('../../../src/data/local-video-paths.json',import.meta.url)));
 assert.equal(Object.keys(meta).length,Object.keys(legacyIds).length+auto.length,'Each catalog work needs media metadata');
 assert(Object.keys(legacyIds).every(id=>meta[id]?.videoDuration>0));
@@ -61,9 +63,13 @@ try {
     console.log('PASS',width,lang,'single position count, no redundant All Work CTA, original close return, no media fetch');
     await page.close();
   }
-  // Featured order: MEXC Perks (2 versions) -> FormFunk Product Film (2 versions).
-  // Changing works must remount the version rail without a shared sliding
-  // indicator. Switching A/B inside the SAME work retains its Motion glide.
+  // Follow the current featured data instead of pinning this check to one
+  // work ID. Adjacent featured works may have different version counts.
+  const firstFeaturedId=featuredOrder[0];
+  const nextFeaturedId=featuredOrder[1];
+  const versionCount=id=>1+(auto.find(work=>work.id===id)?.variants?.length||legacyVariants[id]?.length||0);
+  const visibleVersionCount=id=>versionCount(id)>1?versionCount(id):0;
+  assert(versionCount(firstFeaturedId)>1,'First featured work must exercise its version rail');
   const page=await createSafePage(browser,{viewport:{width:390,height:844}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(new URL('index.html#projects',base).href,{waitUntil:'domcontentloaded'});
@@ -71,14 +77,21 @@ try {
   await page.locator('#projects .comet-archive__card').first().waitFor({state:'attached'});
   assert.equal(await page.locator('#projects .comet-archive__card').count(),8);
   assert.equal(await page.locator('#projects .comet-archive-pagination').count(),0);
-  await page.locator('#projects .comet-archive__card[data-project-id="16"]').click();
+  await page.locator(`#projects .comet-archive__card[data-project-id="${firstFeaturedId}"]`).click();
   await page.waitForFunction(()=>document.querySelector('.cinema-player[open]')?.classList.contains('is-motion-visible'));
   const modal=page.locator('.cinema-player[open]');
-  assert.equal(await modal.getAttribute('data-project-id'),'16');
-  assert.equal(await modal.locator('.cinema-player__versions .cinema-player__version').count(),2);
+  assert.equal(await modal.getAttribute('data-project-id'),firstFeaturedId);
+  assert.equal(await modal.locator('.cinema-player__versions .cinema-player__version').count(),visibleVersionCount(firstFeaturedId));
   await modal.locator('.cinema-player__sequence > button').last().click();
-  await page.waitForFunction(()=>document.querySelector('.cinema-player')?.dataset.projectId==='18');
-  assert.equal(await modal.locator('.cinema-player__versions .cinema-player__version').count(),2);
+  await page.waitForFunction(id=>document.querySelector('.cinema-player')?.dataset.projectId===id,nextFeaturedId);
+  assert.equal(await modal.locator('.cinema-player__versions .cinema-player__version').count(),visibleVersionCount(nextFeaturedId));
+  if(versionCount(nextFeaturedId)<=1){
+    assert.equal(await modal.locator('.cinema-player__versions').count(),0,'Single-version work must not retain the previous version rail');
+    await modal.locator('.cinema-player__sequence > button').first().click();
+    await page.waitForFunction(id=>document.querySelector('.cinema-player')?.dataset.projectId===id,firstFeaturedId);
+  }
+  assert.equal(await modal.getAttribute('data-project-id'),firstFeaturedId);
+  assert.equal(await modal.locator('.cinema-player__versions .cinema-player__version').count(),visibleVersionCount(firstFeaturedId));
   assert.equal(await modal.locator('.cinema-player__version[data-visual-selected="true"]').count(),1);
   // The new highlight must immediately be inside the newly selected button,
   // not midway through a transition from the previous work's selector.
@@ -90,10 +103,10 @@ try {
   });
   assert(Math.abs(centers.thumbCenter-centers.activeCenter)<3,
     'Version highlight must not animate from the previous work: '+JSON.stringify(centers));
-  assert.equal(await modal.locator('.cinema-player__mobile-time').innerText(),`0:00 / ${time(meta['18'].videoDuration)}`);
+  assert.equal(await modal.locator('.cinema-player__mobile-time').innerText(),`0:00 / ${time(meta[firstFeaturedId].videoDuration)}`);
   assert.equal(getSafeMediaReport(page).urls.length,0,'Cross-work nav must not preload video');
   assert.deepEqual(errors,[]);
-  console.log('PASS featured 16 -> 18: per-work version track remounts without cross-work sliding');
+  console.log(`PASS featured ${firstFeaturedId} -> ${nextFeaturedId}: version rail follows current featured data without stale selection`);
   await page.close();
 } finally {await browser.close();}
 console.log('NAV_DURATION_PASS: offline media durations, minimal work navigation, scoped animation');

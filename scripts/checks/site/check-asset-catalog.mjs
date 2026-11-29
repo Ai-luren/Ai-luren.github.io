@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { safeFileName } from '../../../portfolio-workbench/project-titles.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const read=file=>JSON.parse(readFileSync(path.join(root,'src/data',file),'utf8'));
 const auto=read('auto-projects.json');
@@ -11,10 +12,12 @@ const titles={...Object.fromEntries(auto.map(p=>[p.id,p.title])),...read('projec
 const covers={...Object.fromEntries(auto.map(p=>[p.id,p.coverFile])),...read('project-cover-overrides.json')};
 const metadata=read('project-video-metadata.json');
 const paths=read('local-video-paths.json');
+const categoryOverrides=read('project-category-overrides.json');
 const source=readFileSync(path.join(root,'src/data/projects.js'),'utf8');
 const cats={};
 for(const match of source.matchAll(/\{ id: '(\d+)', category: '([^']+)'/g)) cats[match[1]]=match[2];
 for(const project of auto)cats[project.id]=project.category;
+Object.assign(cats,categoryOverrides);
 const imageRoots={
   cover:path.join(root,'assets/images/project-covers'),
   poster:path.join(root,'assets/images/player-posters'),
@@ -26,7 +29,7 @@ function validateArtwork(type,rel,id,name) {
   const parts=String(rel||'').split('/');
   assert.equal(parts.length,2,id+' invalid artwork path '+type+': '+rel);
   assert.equal(parts[0],cats[id],id+' artwork must use project category');
-  assert.equal(parts[1],name+'.webp',id+' artwork basename must equal video/title');
+  assert.equal(parts[1],safeFileName(name)+'.webp',id+' artwork basename must equal safe video/title');
   const full=path.join(imageRoots[type],rel);
   assert(existsSync(full),id+' missing '+type+' file: '+full);
   assert(statSync(full).size>500,id+' image is empty or damaged');
@@ -45,7 +48,7 @@ for(const [id,title] of Object.entries(titles)) {
   for(let i=0;i<versions.length;i++){
     const video=versions[i];
     const name=path.posix.basename(video,'.mp4');
-    assert(name.startsWith(title.en),'English MP4 basename mismatch: '+id);
+    assert(name.startsWith(safeFileName(title.en)),'English MP4 basename mismatch: '+id);
     const full=path.join(root,'assets/videos/works',video);
     assert(existsSync(full),'MP4 missing: '+full);
     assert(statSync(full).size>800,'MP4 empty: '+full);
