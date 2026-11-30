@@ -86,6 +86,8 @@
     "check:workbench-preview-sync": "node scripts/checks/workbench/check-cover-studio-preview-sync.mjs",
     "check:workbench-draft-focus": "node scripts/checks/workbench/check-cover-studio-draft-focus.mjs",
     "check:workbench-navigation": "node scripts/checks/workbench/check-cover-studio-work-navigation.mjs",
+    "check:workbench-category-move": "node scripts/checks/workbench/check-cover-studio-category-move.mjs",
+    "check:workbench-card-label": "node scripts/checks/workbench/check-cover-studio-card-label.mjs",
     "check:workbench-precision-frames": "node scripts/checks/workbench/check-cover-studio-precision-frames.mjs",
     "check:workbench-fast-jog": "node scripts/checks/workbench/check-cover-studio-fast-jog.mjs",
     "check:workbench-import-ui": "node scripts/checks/workbench/check-cover-studio-import-ui.mjs",

@@ -5,6 +5,8 @@ import autoProjects from './auto-projects.json';
 import projectOrder from './project-order.json';
 import projectVersionOrder from './project-version-order.json';
 import projectTitleOverrides from './project-title-overrides.json';
+import projectCategoryOverrides from './project-category-overrides.json';
+import projectCardLabelOverrides from './project-card-label-overrides.json';
 import localVideoPaths from './local-video-paths.json';
 import legacyVideoUrls from './legacy-imagekit-urls.json';
 import legacyVideoVariants from './legacy-video-variants.json';
@@ -70,7 +72,15 @@ const BASE_PROJECTS = [
     videoUrl:videoSource(localVideoPath,variant.videoUrl||null),
     playerPoster:playerPosters[`../../assets/images/player-posters/${posterFile}`]||null,
   }));
-  return { ...project, variants: variants.filter(v=>!archived.versions?.[project.id]?.[v.id]),
+  const category = projectCategoryOverrides[project.id] || project.category;
+  const categoryLabel = PROJECT_CATEGORIES.find(item => item.id === category)?.label || { zh: '', en: '' };
+  const defaultCardLabel = project.typeLabel?.zh || project.typeLabel?.en
+    ? project.typeLabel
+    : project.award?.zh || project.award?.en ? project.award : categoryLabel;
+  const cardLabel = projectCardLabelOverrides[project.id] || defaultCardLabel;
+  return { ...project, category, categoryLabel, cardLabel, defaultCardLabel,
+    cardLabelCustom: Boolean(projectCardLabelOverrides[project.id]),
+    variants: variants.filter(v=>!archived.versions?.[project.id]?.[v.id]),
     mainVersionArchived: Boolean(archived.versions?.[project.id]?.main),
     versionOrder: projectVersionOrder[project.id] || [],
     ...(project.mainVersionLabel || legacyMainVersionLabels[project.id]
@@ -82,7 +92,8 @@ const BASE_PROJECTS = [
 }).filter(project=>!archived.works?.[project.id]);
 
 // Two independent, local-workbench-managed display orders. Never change stable
-// project IDs, image/video references, metadata or a project's category.
+// project IDs, media references or metadata. Category changes are managed by
+// the workbench's category override or auto-project record.
 // New projects absent from the stored list automatically append to All Work.
 const displayOrder = (projects, ids) => {
   const positions = new Map(ids.map((id, i) => [id, i]));

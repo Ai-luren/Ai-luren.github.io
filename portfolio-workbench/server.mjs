@@ -14,6 +14,8 @@ import { describeProjectOrder, saveProjectOrder } from './project-order.mjs';
 import {readVersionOrders,saveVersionOrder} from './project-version-order.mjs';
 import {orderVideoVersions} from '../src/data/version-order.js';
 import { saveProjectTitle, artworkPath } from './project-titles.mjs';
+import { updateProjectCategory } from './project-categories.mjs';
+import { saveProjectCardLabel, resetProjectCardLabel } from './project-card-labels.mjs';
 import { listPosterVersions, currentPoster, currentVideo, replacePoster } from './project-poster.mjs';
 import {listArtworkHistory,artworkHistoryImage,restoreArtwork,pruneArtworkHistory,pruneAllArtworkHistory} from './artwork-history.mjs';
 import { deduplicateSessionSource } from './session-storage.mjs';
@@ -85,7 +87,10 @@ export async function createCoverStudio({ projectRoot = path.resolve(TOOL_DIR, '
   async function projects() {
     vite.moduleGraph.invalidateAll();
     const { PROJECTS } = await vite.ssrLoadModule('/src/data/projects.js');
-    return PROJECTS.map(p => ({ id: p.id, title: p.title.zh, titleEn: p.title.en, category: p.category, featured: p.featured, cover: p.cover,
+    return PROJECTS.map(p => ({ id: p.id, title: p.title.zh, titleEn: p.title.en, category: p.category,
+      categoryLabel:p.categoryLabel,cardLabel:p.cardLabel,
+      defaultCardLabel:p.defaultCardLabel,cardLabelCustom:p.cardLabelCustom,
+      featured: p.featured, cover: p.cover,
       videoFileName: decodeURIComponent((p.videoUrl || '').split('/').at(-1) || '') }));
   }
   async function session(id) {
@@ -461,6 +466,25 @@ export async function createCoverStudio({ projectRoot = path.resolve(TOOL_DIR, '
         respond(res,updated);
         announcePreview('reload',input.id);
         return;
+      }
+      if (pathname === '/api/update-category') {
+        const updated=await updateProjectCategory({
+          projectRoot,workspace,id:String(input.id||''),category:input.category,
+          expectedCategory:input.expectedCategory,confirmed:input.confirmed,
+          projects:await projects(),
+        });
+        if(updated.changed){vite.moduleGraph.invalidateAll();announcePreview('reload',input.id);}
+        respond(res,updated);return;
+      }
+      if (pathname === '/api/update-card-label' || pathname === '/api/reset-card-label') {
+        const operation=pathname==='/api/update-card-label'?saveProjectCardLabel:resetProjectCardLabel;
+        const updated=await operation({
+          projectRoot,workspace,projects:await projects(),id:String(input.id||''),
+          labelZh:input.labelZh,labelEn:input.labelEn,
+          expectedZh:input.expectedZh,expectedEn:input.expectedEn,
+        });
+        vite.moduleGraph.invalidateAll();
+        respond(res,updated);announcePreview('reload',input.id);return;
       }
       if (pathname === '/api/create-project') {
         const result = await createNewCoverStudioProject({

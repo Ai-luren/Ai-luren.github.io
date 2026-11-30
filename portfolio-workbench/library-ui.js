@@ -286,29 +286,98 @@ export function createLibraryUI({state,api,bootstrap,setWorkflow,openCoverWorkfl
    $('ux-overview').textContent=list().length+' 部作品 · '+state.orderDraft.featured.length+' 部首页精选';
    $('ux-search').placeholder='搜索全部 '+list().length+' 部作品…';
  }
+ async function moveCategory(projectId,nextCategory,select){
+   const project=byId(projectId);
+   if(!project||!categories.some(([id])=>id===nextCategory))return;
+   const previousCategory=project.category;
+   if(nextCategory===previousCategory)return;
+   if(busy||anyDraft()){
+     select.value=previousCategory;
+     notify('请先保存或取消当前编辑，再移动作品分类。',true);
+     return;
+   }
+   const message='将「'+project.title+'」从「'+catName(previousCategory)+'」移动到「'+catName(nextCategory)+'」。\n\n本地视频、卡片封面和播放器海报会一起移动到新分类目录；ImageKit 线上视频地址、作品编号、精选状态和排序不变。';
+   if(!window.confirm(message)){select.value=previousCategory;return;}
+   select.disabled=true;busy=true;
+   let saved=false;
+   try{
+     await api('/api/update-category',{
+       id:projectId,category:nextCategory,expectedCategory:previousCategory,confirmed:true,
+     });
+     saved=true;
+     await bootstrap();
+     if(filter===previousCategory&&!search)filter=nextCategory;
+     notify('作品已移动到「'+catName(nextCategory)+'」；本地变更并带有修订记录。');
+   }catch(error){
+     select.value=previousCategory;
+     select.disabled=false;
+     notify('移动分类失败：'+error.message,true);
+   }finally{
+     busy=false;
+     if(saved)renderGallery();
+   }
+ }
+ function editCardLabel(project,info,trigger){
+   if(info.querySelector('.ux-card-label-form'))return;
+   const current=project.cardLabel||project.defaultCardLabel||{};
+   const form=node('form','ux-card-label-form');
+   form.setAttribute('aria-label','编辑网站卡片标签：'+project.title);
+   const heading=node('div','ux-card-label-form-heading');
+   heading.append(node('strong','','网站卡片标签'),node('span','','中英文同步到作品卡片'));
+   const fields=node('div','ux-card-label-fields');
+   const zhLabel=node('label','');zhLabel.append(node('span','','中文'));
+   const zhInput=node('input','');zhInput.type='text';zhInput.maxLength=60;zhInput.required=true;zhInput.value=current.zh||'';zhInput.setAttribute('aria-label','中文卡片标签');zhLabel.append(zhInput);
+   const enLabel=node('label','');enLabel.append(node('span','','English'));
+   const enInput=node('input','');enInput.type='text';enInput.maxLength=60;enInput.required=true;enInput.value=current.en||'';enInput.setAttribute('aria-label','英文卡片标签');enLabel.append(enInput);
+   fields.append(zhLabel,enLabel);
+   const actions=node('div','ux-card-label-actions');
+   const reset=node('button','ux-card-label-reset','恢复默认');reset.type='button';
+   reset.hidden=!project.cardLabelCustom;
+   const cancel=node('button','ux-card-label-cancel','取消');cancel.type='button';
+   const save=node('button','ux-card-label-save','保存');save.type='submit';
+   actions.append(reset,cancel,save);
+   form.append(heading,fields,actions);
+   form.addEventListener('click',event=>event.stopPropagation());
+   form.addEventListener('keydown',event=>event.stopPropagation());
+   const close=()=>{form.replaceWith(trigger);trigger.focus({preventScroll:true});};
+   cancel.addEventListener('click',close);
+   const finish=async (endpoint,payload,message)=>{
+     if(busy)return;
+     busy=true;form.classList.add('is-saving');
+     for(const control of form.querySelectorAll('input,button'))control.disabled=true;
+     try{
+       await api(endpoint,{id:project.id,expectedZh:current.zh,expectedEn:current.en,...payload});
+       await bootstrap();renderGallery();notify(message);
+     }catch(error){
+       busy=false;form.classList.remove('is-saving');
+       for(const control of form.querySelectorAll('input,button'))control.disabled=false;
+       notify('保存卡片标签失败：'+error.message,true);
+     }finally{busy=false;}
+   };
+   form.addEventListener('submit',event=>{
+     event.preventDefault();
+     if(!form.reportValidity())return;
+     void finish('/api/update-card-label',{labelZh:zhInput.value,labelEn:enInput.value},'网站卡片标签已更新并保存。');
+   });
+   reset.addEventListener('click',()=>{
+     if(!project.cardLabelCustom)return;
+     void finish('/api/reset-card-label',{},'已恢复网站卡片默认标签。');
+   });
+   trigger.replaceWith(form);zhInput.focus();zhInput.select();
+ }
  function card(project,group,index){
    const a=node('article','ux-project');a.dataset.id=project.id;a.tabIndex=0;
    a.setAttribute('role','button');a.setAttribute('aria-label','编辑 '+project.title);
    const image=node('div','ux-project-image');
    image.append(photo(coverURL(project.id),project.title));
-   const controls=node('div','ux-project-controls');
-   const meta=node('div','ux-project-meta');
-   meta.append(node('span','ux-project-index',String(index+1).padStart(2,'0')));
    const star=node('button','ux-star');star.append(createStarIcon());
    star.type='button';star.title=isFeatured(project.id)?'更换精选作品':'加入首页精选';
    star.setAttribute('aria-pressed',String(isFeatured(project.id)));
    star.setAttribute('aria-label',star.title+'：'+project.title);
    star.addEventListener('click',event=>{event.stopPropagation();askFeatured(project.id);});
-   controls.append(star);
-   if(!search){
-     image.title='点击查看作品，按住拖动调整顺序';
-     image.setAttribute('aria-label','按住封面拖动排序：'+project.title);
-     image.querySelector('img').draggable=false;
-     image.addEventListener('dragstart',event=>event.preventDefault());
-     image.addEventListener('pointerdown',event=>startMouseDrag(event,project,group,image));
-   }
-   meta.append(controls);
    const info=node('div','ux-project-name');
+   const titleRow=node('div','ux-project-title-row');
+   const labelNodes={};
    for(const [language,text,klass] of [['zh',project.title,'ux-name-zh'],['en',project.titleEn,'ux-name-en']]){
      const label=node(language==='zh'?'strong':'span',klass,text);
      label.title='单击修改名称 · Enter 保存 · Esc 取消';
@@ -331,11 +400,47 @@ export function createLibraryUI({state,api,bootstrap,setWorkflow,openCoverWorkfl
          inlineNameTimer=null;editInlineName(project,language,label);
        }
      });
-     info.append(label);
+     labelNodes[language]=label;
    }
-   a.append(image,meta,info);
+   titleRow.append(labelNodes.zh);
+   info.append(titleRow,labelNodes.en);
+   const categoryLabel=project.categoryLabel||{};
+   const savedCardLabel=project.cardLabel||project.defaultCardLabel||{};
+   const cardLabelValue={zh:savedCardLabel.zh||categoryLabel.zh||'',en:savedCardLabel.en||categoryLabel.en||''};
+   const cardLabel=node('button','ux-card-label');cardLabel.type='button';
+   cardLabel.hidden=false;
+   const labelCopy=node('span','ux-card-label-copy');
+   labelCopy.append(node('strong','ux-card-label-zh',cardLabelValue.zh||''),
+     node('span','ux-card-label-en',cardLabelValue.en||''));
+   cardLabel.append(labelCopy);
+   cardLabel.title='编辑公开作品卡片显示的中英文副标签';
+   cardLabel.setAttribute('aria-label','编辑网站卡片副标签：'+(cardLabelValue.zh||'')+' / '+(cardLabelValue.en||''));
+   cardLabel.addEventListener('click',event=>{event.stopPropagation();editCardLabel(project,info,cardLabel);});
+   info.append(cardLabel);
+   const controls=node('div','ux-project-controls');
+   const meta=node('div','ux-project-meta');
+   const categorySelect=node('select','ux-project-category');
+   categorySelect.setAttribute('aria-label','移动作品分类：'+project.title);
+   categorySelect.title='移动作品到其他分类';
+   for(const [id,label] of categories){
+     const option=node('option','',label);option.value=id;categorySelect.append(option);
+   }
+   categorySelect.value=project.category;
+   categorySelect.addEventListener('click',event=>event.stopPropagation());
+   categorySelect.addEventListener('keydown',event=>event.stopPropagation());
+   categorySelect.addEventListener('change',()=>moveCategory(project.id,categorySelect.value,categorySelect));
+   controls.append(categorySelect,star);
+   if(!search){
+     image.title='点击查看作品，按住拖动调整顺序';
+     image.setAttribute('aria-label','按住封面拖动排序：'+project.title);
+     image.querySelector('img').draggable=false;
+     image.addEventListener('dragstart',event=>event.preventDefault());
+     image.addEventListener('pointerdown',event=>startMouseDrag(event,project,group,image));
+   }
+   meta.append(node('span','ux-project-index',String(index+1).padStart(2,'0')),controls);
+   a.append(image,info,meta);
    a.addEventListener('click',event=>{
-     if(event.target.closest('button,input'))return;
+     if(event.target.closest('button,input,select'))return;
      if(event.target.closest('.ux-project-name'))return;
      open(project.id);
    });
@@ -453,7 +558,7 @@ export function createLibraryUI({state,api,bootstrap,setWorkflow,openCoverWorkfl
    target.replaceChildren(fragment);
    $('ux-search-clear').hidden=!search;
    $('ux-sort-hint').textContent=search?'全部分类搜索结果 · 共 '+count+' 部作品 · 清除搜索后可拖拽排序':
-     '点击封面编辑 · 按住封面拖动排序，松手自动保存 · ★ 设置精选';
+     '分类菜单移动作品 · 点击中英文标签直接编辑 · 按住封面排序 · ★ 设置精选';
    updateSaveBar();
  }
  function finishDrag(){

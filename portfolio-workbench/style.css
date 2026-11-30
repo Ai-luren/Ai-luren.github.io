@@ -707,16 +707,14 @@ body[data-workflow='library'] .ux-list-meta{margin:17px 3px 17px}
 body[data-workflow='library'] .ux-gallery{gap:30px}
 body[data-workflow='library'] .ux-gallery-heading{margin-bottom:13px}
 body[data-workflow='library'] .ux-grid{gap:19px 15px}
-body[data-workflow='library'] .ux-project{background:#141b23;border-color:#ffffff12;
-  border-radius:14px;padding:7px 7px 12px}
+body[data-workflow='library'] .ux-project{display:flex;flex-direction:column;min-height:100%;
+  background:#121820;border-color:#ffffff15;border-radius:12px;padding:8px}
 body[data-workflow='library'] .ux-project:hover{background:#1c2632;border-color:#ffffff39}
-body[data-workflow='library'] .ux-project-image{background:#080d13;border-color:#ffffff16;border-radius:10px;
+body[data-workflow='library'] .ux-project-image{flex:none;width:100%;aspect-ratio:3/4;background:#080d13;border-color:#ffffff16;border-radius:9px;
   display:flex;align-items:center;justify-content:center}
 body[data-workflow='library'] .ux-project-image>img{width:100%;height:100%;object-fit:contain!important;
   object-position:center;display:block}
-body[data-workflow='library'] .ux-project-name{padding:11px 5px 2px;gap:5px}
-body[data-workflow='library'] .ux-project-zh{font-size:13px;font-weight:650}
-body[data-workflow='library'] .ux-project-en{font-size:11px;color:#9aaabd}
+body[data-workflow='library'] .ux-project-name{padding:10px 3px 0;gap:3px}
 .ux-replace-item img{object-fit:contain!important;background:#0a1017}
 .ux-editor-pane{width:min(760px,100%);background:#121923;padding:26px 30px 60px}
 .ux-editor-top h2{font-size:24px}
@@ -779,21 +777,80 @@ body[data-workflow='library'] .ux-project-en{font-size:11px;color:#9aaabd}
 /* Artwork-first card layout: controls live below—not over—the image. */
 #ux-gallery .ux-project-image{overflow:hidden}
 #ux-gallery .ux-project-image img{object-fit:contain!important;width:100%;height:100%}
-#ux-gallery .ux-project-meta{display:flex;align-items:center;justify-content:space-between;
-  gap:6px;margin:9px 4px 0;min-height:30px}
+#ux-gallery .ux-project-meta{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;
+  gap:8px;margin:8px 3px 0;min-height:30px;margin-top:auto}
 #ux-gallery .ux-project-index{position:static;left:auto;top:auto;display:inline-flex;align-items:center;
   background:transparent;border:0;backdrop-filter:none;border-radius:0;padding:0;
-  font-size:11px;font-weight:600;letter-spacing:.035em;color:#8c9fb1}
-#ux-gallery .ux-project-controls{display:flex;align-items:center;gap:5px}
-#ux-gallery .ux-star,#ux-gallery .ux-handle{position:static;right:auto;top:auto;bottom:auto;
-  opacity:1;display:grid;place-items:center;flex:0 0 30px;width:30px;height:28px;
-  min-width:30px;min-height:28px;margin:0;padding:2px 4px;
-  border-radius:7px;border:1px solid #ffffff26;background:#222f3e;
-  box-shadow:none;backdrop-filter:none;font-size:16px}
-#ux-gallery .ux-star[aria-pressed=true]{background:#3a3427;color:#edd3a2;border-color:#a58b5b99}
+  font:600 10px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.04em;color:#8796a5}
+#ux-gallery .ux-project-controls{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+#ux-gallery .ux-project-category{flex:1 1 auto;width:100%;height:28px;min-height:28px;max-width:160px;min-width:0;
+  padding:2px 24px 2px 8px;border:1px solid #ffffff1b;border-radius:7px;background:#171e27;color:#c0ccd8;
+  font:600 10px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;outline:none}
+#ux-gallery .ux-project-category:hover{background:#1d2732;border-color:#ffffff31;color:#e8eef5}
+#ux-gallery .ux-project-category:focus-visible{border-color:#8bbbe5;box-shadow:0 0 0 2px #8db9e43d}
+#ux-gallery .ux-project-category:disabled{opacity:.55;cursor:wait}
+#ux-gallery .ux-project-title-row{display:flex;align-items:flex-start;gap:6px;min-width:0;min-height:0}
+#ux-gallery .ux-project-name{display:grid;grid-template-rows:auto auto minmax(32px,auto);gap:3px;
+  flex:0 0 auto;min-width:0;padding:10px 3px 0}
+#ux-gallery .ux-project-name:has(.ux-card-label[hidden]){grid-template-rows:auto auto 0;row-gap:0}
+#ux-gallery .ux-project-name .ux-name-zh{flex:1 1 auto;min-width:0;max-height:52px;overflow:hidden;
+  color:#edf2f8;font-size:18px;font-weight:600;line-height:1.42;letter-spacing:-.025em;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+#ux-gallery .ux-project-name .ux-name-en{display:-webkit-box;min-width:0;max-height:38px;overflow:hidden;
+  color:#9aa7b5;font-size:13.5px;font-weight:400;line-height:1.42;letter-spacing:0;
+  -webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+#ux-gallery .ux-star{position:static;flex:0 0 25px;width:25px;height:27px;min-width:25px;min-height:27px;
+  margin:-2px -3px 0 0;padding:0;border:0;border-radius:6px;background:transparent;color:#778594;
+  box-shadow:none;backdrop-filter:none;opacity:.78;cursor:pointer;transition:color .16s,opacity .16s,transform .16s}
+#ux-gallery .ux-star:hover{background:transparent;color:#e1e8ef;opacity:1;transform:scale(1.06)}
+#ux-gallery .ux-star[aria-pressed=true]{background:transparent;color:#d9b56d;border-color:transparent;opacity:1}
+#ux-gallery .ux-star:focus-visible{outline:2px solid #b9c6d2;outline-offset:1px}
+#ux-gallery .ux-star svg{width:17px!important;height:17px!important;min-width:17px;min-height:17px}
+#ux-gallery .ux-project-controls .ux-star{flex:0 0 28px;width:28px;height:28px;min-width:28px;min-height:28px;margin:0;padding:0}
 #ux-gallery .ux-handle{font-size:15px;cursor:grab;background:#1b2633;color:#b1c6da;touch-action:none}
 #ux-gallery .ux-handle:hover{background:#31465f}
-#ux-gallery .ux-project-name{padding:3px 5px 2px;gap:5px}
+#ux-gallery .ux-card-label{
+ display:flex;align-items:center;min-width:0;width:max-content;max-width:100%;min-height:28px;
+ margin:0;padding:2px 0;border:0;border-radius:0;background:transparent;color:#a9b7c5;
+ text-align:left;font:inherit;cursor:text;transition:color .16s;
+}
+#ux-gallery .ux-card-label:hover{color:#eff5fa}
+#ux-gallery .ux-card-label:focus-visible{outline:2px solid #8fc8fa;outline-offset:2px}
+#ux-gallery .ux-card-label[hidden]{display:none!important}
+#ux-gallery .ux-card-label-copy{display:grid;grid-template-rows:14px 13px;gap:1px;min-width:0;overflow-wrap:anywhere}
+#ux-gallery .ux-card-label-zh{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.3;font-weight:550;color:#c6d2dd}
+#ux-gallery .ux-card-label-en{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;line-height:1.3;color:#8898a8}
+#ux-gallery .ux-card-label-form{display:grid;gap:8px;min-width:0;margin:5px 0 0;padding:9px;
+ border:0;border-top:1px solid #ffffff16;border-radius:0;background:transparent;box-shadow:none}
+#ux-gallery .ux-card-label-form-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+#ux-gallery .ux-card-label-form-heading strong{color:#dce9f6;font-size:10px;font-weight:650}
+#ux-gallery .ux-card-label-form-heading span{color:#8fa9c1;font-size:9px;line-height:1.4;text-align:right}
+#ux-gallery .ux-card-label-fields{display:grid;gap:6px}
+#ux-gallery .ux-card-label-fields label{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:5px;min-width:0;color:#96b1ca;font-size:9px}
+#ux-gallery .ux-card-label-fields input{height:29px;min-width:0;width:100%;padding:4px 7px;border:1px solid #ffffff29;border-radius:6px;background:#0e1823;color:#f0f5fa;font:inherit;font-size:10px;outline:none}
+#ux-gallery .ux-card-label-fields input:focus{border-color:#8fc8fa;box-shadow:0 0 0 2px #68a8e34a}
+#ux-gallery .ux-card-label-actions{display:flex;justify-content:flex-end;align-items:center;gap:5px}
+#ux-gallery .ux-card-label-actions button{width:auto;min-height:27px;height:27px;margin:0;padding:4px 8px;border:1px solid #ffffff20;border-radius:6px;background:#26384b;color:#cbdbea;font-size:9px;line-height:1.1}
+#ux-gallery .ux-card-label-actions .ux-card-label-save{background:#dceaf7;color:#172435;border-color:#dceaf7;font-weight:700}
+#ux-gallery .ux-card-label-actions button:hover:not(:disabled){filter:brightness(1.12)}
+#ux-gallery .ux-card-label-actions button:focus-visible{outline:2px solid #9dcaf2;outline-offset:2px}
+#ux-gallery .ux-card-label-form.is-saving{opacity:.72}
+@media(max-width:760px){
+ #ux-gallery .ux-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+ #ux-gallery .ux-project{padding:6px;border-radius:10px}
+ #ux-gallery .ux-project-image{border-radius:7px}
+ #ux-gallery .ux-project-name{grid-template-rows:auto auto minmax(30px,auto);padding:8px 2px 0;gap:2px;flex:0 0 auto}
+ #ux-gallery .ux-project-name:has(.ux-card-label[hidden]){grid-template-rows:auto auto 0;row-gap:0}
+ #ux-gallery .ux-project-name .ux-name-zh{font-size:16px;line-height:1.42;max-height:46px}
+ #ux-gallery .ux-project-name .ux-name-en{font-size:12px;line-height:1.42;max-height:36px}
+ #ux-gallery .ux-project-meta{grid-template-columns:22px minmax(0,1fr);gap:5px;margin:6px 2px 0;margin-top:auto}
+ #ux-gallery .ux-project-category{padding-left:6px;padding-right:20px;font-size:9px}
+ #ux-gallery .ux-card-label-copy{grid-template-rows:13px 12px}
+}
+@media(max-width:380px){
+ #ux-gallery .ux-grid{gap:11px 8px}
+ #ux-gallery .ux-project-category{max-width:calc(100% - 34px)}
+}
 
 
 /* Quiet default state; only show warnings when an order must be saved. */
@@ -1231,8 +1288,7 @@ body.ux-dragging,body.ux-dragging *{cursor:grabbing!important}
 }
 
 
-/* Local workbench only: one desktop experience, no parallel phone/tablet UI.
-   Do not change the separate public portfolio's mobile styles. */
+/* Media editing stays desktop-only; the library and card controls also work on phones. */
 #ux-desktop-only{display:none}
 @media (max-width: 920px), (hover: none) and (pointer: coarse){
   body > :not(#ux-desktop-only){display:none!important}
@@ -1250,6 +1306,16 @@ body.ux-dragging,body.ux-dragging *{cursor:grabbing!important}
   #ux-desktop-only strong{display:block;font-size:19px;margin-bottom:12px}
   #ux-desktop-only p{font-size:13px;line-height:1.75;color:#b3c4d6;margin:0 0 14px}
   #ux-desktop-only span{font-size:11px;color:#8297ae}
+  body[data-workflow='library']>#ux-library,
+  body[data-workflow='library']>main:not(#ux-desktop-only){display:block!important}
+  body[data-workflow='library']>#ux-desktop-only{display:none!important}
+  body[data-workflow='library']>main:not(#ux-desktop-only){max-width:720px;width:100%;padding:18px 14px 44px}
+  body[data-workflow='library'] .ux-library-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+  body[data-workflow='library'] .ux-heading-actions{display:flex;flex-wrap:wrap;flex-shrink:1;gap:8px}
+  body[data-workflow='library']>#status,
+  body[data-workflow='library']>.workflow-helper,
+  body[data-workflow='library']>header{display:none!important}
+  body:not([data-workflow='library'])>#ux-desktop-only{display:grid}
 }
 
 /* Compact contextual project navigation, desktop only. */

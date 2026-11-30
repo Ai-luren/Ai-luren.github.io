@@ -79,6 +79,22 @@
     "playerPosterTimeSource": "cover-studio-confirmed-selection",
     "videoDuration": 83.869
   },
+  "21": {
+    "videoWidth": 405,
+    "videoHeight": 720,
+    "videoDuration": 92.074,
+    "playerPoster": "visual/Why Do We Need Sleep.webp",
+    "playerPosterTime": 0.5,
+    "playerPosterTimeSource": "cover-studio-confirmed-selection"
+  },
+  "22": {
+    "videoWidth": 1280,
+    "videoHeight": 720,
+    "videoDuration": 60.031,
+    "playerPoster": "visual/Why Are Monkeys Still Here.webp",
+    "playerPosterTime": 0.5,
+    "playerPosterTimeSource": "cover-studio-confirmed-selection"
+  },
   "01": {
     "videoWidth": 1280,
     "videoHeight": 720,

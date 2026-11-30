@@ -35,6 +35,9 @@ export async function describeProjectOrder({projectRoot,projects}){
     ...saved,defaults,
     projects:projects.map(project=>({
       id:project.id,title:project.title,titleEn:project.titleEn,category:project.category||'uncategorized',
+      categoryLabel:project.categoryLabel,
+      cardLabel:project.cardLabel,defaultCardLabel:project.defaultCardLabel,
+      cardLabelCustom:project.cardLabelCustom,
       featured:saved.featured.includes(project.id),
     })),
   };

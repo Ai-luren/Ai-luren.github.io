@@ -14,6 +14,7 @@ export const quickSuites = Object.freeze({
     'check:workbench-history', 'check:workbench-icon-alignment',
     'check:workbench-preview-sync', 'check:workbench-version-labels',
     'check:workbench-simple-versions', 'check:workbench-recycle',
+    'check:workbench-category-move', 'check:workbench-card-label',
   ]),
 });
 

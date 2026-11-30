@@ -69,6 +69,43 @@ try{
   }));
   assert.equal(state.cards,8,'首页精选列表未完整呈现');
   assert(!state.status?.includes('失败'),'工作台界面出现错误：'+state.status);
+  assert.match(await page.locator('#ux-sort-hint').textContent(),/点击中英文标签直接编辑/,
+    '作品库必须说明中英文标签可直接编辑');
+  assert.equal(await page.locator('#ux-gallery .ux-card-label').count(),8,
+    '每张作品卡都必须保留可编辑的网站卡片副标签');
+  assert.equal(await page.locator('#ux-gallery .ux-card-label:visible').count(),8,
+    '所有作品卡都应展开中英文标签，包括与分类相同的默认标签');
+  assert(await page.locator('#ux-gallery .ux-card-label').evaluateAll(labels=>labels.every(label=>
+    Boolean(label.querySelector('.ux-card-label-zh')?.textContent.trim())&&
+    Boolean(label.querySelector('.ux-card-label-en')?.textContent.trim()))),
+  '所有卡片标签都必须同时有中文和英文');
+  assert.equal(await page.locator('#ux-gallery .ux-card-label-edit-action').count(),0,
+    '标签自身可以点击编辑，不应保留重复的小铅笔');
+  assert.equal(await page.locator('#ux-gallery .ux-project-controls .ux-star').count(),8,
+    '精选星标应位于卡片右下角选择区');
+  const desktopMetrics=await page.locator('#ux-gallery .ux-project').evaluateAll(cards=>cards.map(card=>{
+    const image=card.querySelector('.ux-project-image'),rect=card.getBoundingClientRect();
+    const category=card.querySelector('.ux-project-category');
+    return {top:rect.top,height:rect.height,coverRatio:image.getBoundingClientRect().width/image.getBoundingClientRect().height,
+      categoryHeight:category.getBoundingClientRect().height,titleSize:getComputedStyle(card.querySelector('.ux-name-zh')).fontSize,
+      bottomControls:card.lastElementChild?.classList.contains('ux-project-meta')};
+  }));
+  assert(desktopMetrics.every(item=>Math.abs(item.coverRatio-.75)<.005),'卡片封面必须保持完整 3:4 画面');
+  assert(desktopMetrics.every(item=>Math.abs(item.categoryHeight-28)<.5),'分类标签高度必须是紧凑的 28px');
+  assert(desktopMetrics.every(item=>item.titleSize==='18px'),'中文标题必须为 18px');
+  assert(desktopMetrics.every(item=>item.bottomControls),'编号、分类和精选选择必须位于卡片底栏');
+  const desktopRows=new Map();
+  desktopMetrics.forEach(item=>desktopRows.set(item.top,[...(desktopRows.get(item.top)||[]),item.height]));
+  assert([...desktopRows.values()].every(row=>Math.max(...row)-Math.min(...row)<1),
+    '桌面网格同一行卡片高度必须一致');
+  await page.locator('#ux-gallery .ux-card-label').first().click();
+  assert(await page.locator('#ux-gallery .ux-card-label-form').isVisible(),
+    '点击卡片中英文标签必须在卡片内打开编辑面板');
+  assert.equal(await page.locator('#ux-gallery .ux-card-label-form input').count(),2,
+    '卡片标签编辑必须同时提供中英文文案');
+  await page.locator('#ux-gallery .ux-card-label-cancel').click();
+  assert.equal(await page.locator('#ux-gallery .ux-card-label-form').count(),0,
+    '取消卡片标签编辑应关闭草稿且不写入');
   await page.locator('#ux-gallery .ux-project-image').first().click();
   assert(await page.locator('#ux-editor').isVisible(),'点击作品未能打开详情');
   assert.equal(await page.locator('.ux-detail-tabs button').count(),2,
@@ -138,5 +175,45 @@ try{
   assert.equal(getSafeMediaReport(page).urls.length,0,'禁止真实 ImageKit 请求');
   console.log('LIVE_BROWSER_READY',JSON.stringify(state),'0 JS errors, 0 HTTP errors, 0 ImageKit requests');
   await page.close();
+  const mobile=await createSafePage(browser,{viewport:{width:390,height:844}});
+  await mobile.goto(base.href,{waitUntil:'domcontentloaded',timeout:12000});
+  await mobile.locator('#ux-gallery .ux-project').first().waitFor({state:'attached',timeout:18000});
+  await mobile.waitForFunction(()=>{
+    const overview=document.querySelector('#ux-overview')?.textContent||'';
+    const image=document.querySelector('#ux-gallery .ux-project-image')?.getBoundingClientRect();
+    return !overview.includes('正在读取')&&image?.width>0&&image?.height>0;
+  },null,{timeout:18000});
+  const mobileMetrics=await mobile.locator('#ux-gallery .ux-project').evaluateAll(cards=>({
+    columns:(()=>{
+      const tracks=getComputedStyle(document.querySelector('#ux-gallery .ux-grid')).gridTemplateColumns;
+      return Number(tracks.match(/^repeat\((\d+)/)?.[1]||tracks.trim().split(/\s+/).length);
+    })(),
+    horizontalOverflow:document.documentElement.scrollWidth>innerWidth,
+    headingWidth:document.querySelector('#ux-library .ux-library-heading h2').getBoundingClientRect().width,
+    cards:cards.slice(0,8).map(card=>({top:card.getBoundingClientRect().top,height:card.getBoundingClientRect().height,
+      ratio:card.querySelector('.ux-project-image').getBoundingClientRect().width/
+        card.querySelector('.ux-project-image').getBoundingClientRect().height,
+      titleSize:getComputedStyle(card.querySelector('.ux-name-zh')).fontSize,
+      metaBottomOffset:card.getBoundingClientRect().bottom-
+        card.querySelector('.ux-project-meta').getBoundingClientRect().bottom,
+      labelVisible:!card.querySelector('.ux-card-label').hidden,
+      labelZh:card.querySelector('.ux-card-label-zh').textContent.trim(),
+      labelEn:card.querySelector('.ux-card-label-en').textContent.trim()})),
+  }));
+  assert.equal(mobileMetrics.columns,2,'窄屏作品卡应切换为两列');
+  assert.equal(mobileMetrics.horizontalOverflow,false,'手机作品库不得出现横向溢出');
+  assert(mobileMetrics.headingWidth>200,'窄屏作品库标题不得被操作按钮挤成竖排');
+  assert(mobileMetrics.cards.every(item=>Math.abs(item.ratio-.75)<.005),'窄屏封面仍须保持 3:4 完整画幅');
+  assert(mobileMetrics.cards.every(item=>item.titleSize==='16px'),'窄屏中文标题应缩至适配字号');
+  const mobileRows=new Map();
+  mobileMetrics.cards.forEach(item=>mobileRows.set(item.top,[...(mobileRows.get(item.top)||[]),item.height]));
+  assert([...mobileRows.values()].every(row=>Math.max(...row)-Math.min(...row)<1),
+    '窄屏网格同一行卡片高度必须一致');
+  assert(mobileMetrics.cards.every(item=>item.metaBottomOffset<10),
+    '手机卡片操作栏必须统一贴齐卡片底边');
+  assert(mobileMetrics.cards.every(item=>item.labelVisible&&item.labelZh&&item.labelEn),
+    '手机端所有作品卡也必须展开完整的中英文标签');
+  assert.equal(getSafeMediaReport(mobile).urls.length,0,'移动视口验收不得加载 ImageKit 媒体');
+  await mobile.close();
 }finally{await browser.close();}
 console.log('WORKBENCH_LIVE_PASS — 正在运行的真实工作台可打开既有作品和渐进式新增作品弹窗');

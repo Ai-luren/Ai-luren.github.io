@@ -44,7 +44,7 @@ Node.js 运行版本：^20.19.0 或 >=22.12.0；Vite 相对资源路径支持 Gi
 | 作品播放器和目录 | `lazyCinemaPlayer.js`、`CinemaPlayer.jsx`、`CinemaWorkDirectory.jsx`、`MobilePlaybackControls.jsx`、`src/data/version-order.js` | 首屏不加载影院 JS/CSS，卡片 hover／触摸／聚焦时预热；`main` 是版本身份，不一定是首个显示版本，视频仍只在主动播放后请求 |
 | 荣誉、社交与 AI 实验室 | `ImpactEvidence.jsx`、`ExperimentFlip.jsx`、`ExternalLinkSheet.jsx` | React Portal、弹窗、焦点和浏览器历史相互作用 |
 | 视觉与玻璃 | `src/styles/card-surfaces.css`、`apple-system.css`、`navigation.css` 及各组件 CSS；首页内嵌样式 | 遵循 [设计规范](docs/设计规范.md)；先搜索最终选择器及覆盖层，不批量删 `!important` |
-| 新作品/版本、排序、归档 | `portfolio-workbench/server.mjs` 路由 → `project-publisher.mjs`、`project-versions.mjs`、`project-order.mjs`、`project-archive.mjs` | 工作台修改磁盘 JSON 和素材；有确认、历史和异常回滚，不直接上传 ImageKit/发布站点 |
+| 新作品/版本、分类、卡片标签、排序、归档 | `portfolio-workbench/server.mjs` 路由 → `project-publisher.mjs`、`project-versions.mjs`、`project-categories.mjs`、`project-card-labels.mjs`、`project-order.mjs`、`project-archive.mjs` | 工作台修改磁盘 JSON 和素材；有确认、历史和异常回滚，不直接上传 ImageKit/发布站点；卡片中英文标签在公开页按当前语言显示 |
 | 封面、海报、更名 | `project-poster.mjs`、`project-titles.mjs`、`artwork-history.mjs` | 3:4 封面与原比例播放器海报独立保存；`.cover-studio/project-revisions/` 不可清理 |
 | 数据模型与字段优先级 | `src/data/projects.js`、`src/data/version-order.js` | 先读 [作品数据字典](docs/作品库维护.md#作品数据模型与读写契约)，再更改 JSON 或服务端写入路径 |
 
